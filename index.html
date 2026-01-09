@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나의 연구 패러다임 성향 진단하기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&display=swap');
+        body { font-family: 'Pretendard', sans-serif; background-color: #f0f4f8; }
+        .radio-dot:checked + .radio-tile { background-color: #2563eb; color: white; border-color: #2563eb; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div id="app" class="max-w-2xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-700 to-indigo-800 p-8 text-white text-center">
+            <h1 class="text-2xl md:text-3xl font-bold mb-2">나의 연구 패러다임 찾기</h1>
+            <p class="opacity-90">선생님은 학교와 교실, 학생들을 어떤 관점으로 바라보시나요?</p>
+        </div>
+
+        <!-- Intro -->
+        <div id="intro" class="p-10 text-center">
+            <div class="mb-8 text-gray-600 text-lg leading-relaxed">
+                서울대 2026 교육행정전공 신입생 여러분 환영합니다! 이 테스트는 선생님이 평소 지식을 대하는 태도와 세상을 보는 관점을 확인해 드립니다.<br>
+                테스트 개발자 신다희가 초등교사인 관계로, 어려운 이론 대신 교사의 일상에서 평소 <strong>생각</strong>에 가장 가까운 답변을 고르시도록 테스트가 설계되었습니다.
+            </div>
+            <button onclick="startTest()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-12 rounded-2xl transition-all shadow-lg hover:shadow-indigo-200">
+               시작하기
+            </button>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="hidden p-8 md:p-12">
+            <div class="mb-6 flex justify-between items-end">
+                <div>
+                    <span id="category-text" class="text-indigo-600 text-sm font-bold tracking-wider uppercase">카테고리</span>
+                    <h2 id="question-text" class="text-xl font-bold text-gray-800 mt-2 leading-snug">질문 내용</h2>
+                </div>
+                <div class="text-right ml-4">
+                    <span id="progress-text" class="text-gray-400 text-xs font-bold">1 / 20</span>
+                </div>
+            </div>
+            
+            <div class="w-full bg-gray-100 h-3 rounded-full mb-10">
+                <div id="progress-bar" class="bg-indigo-500 h-3 rounded-full transition-all duration-500" style="width: 5%"></div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3">
+                <button onclick="selectScore(5)" class="option-btn w-full p-4 border-2 border-gray-100 rounded-2xl text-left hover:border-indigo-300 hover:bg-indigo-50 transition-all font-medium text-gray-700">매우 그렇다</button>
+                <button onclick="selectScore(4)" class="option-btn w-full p-4 border-2 border-gray-100 rounded-2xl text-left hover:border-indigo-300 hover:bg-indigo-50 transition-all font-medium text-gray-700">그렇다</button>
+                <button onclick="selectScore(3)" class="option-btn w-full p-4 border-2 border-gray-100 rounded-2xl text-left hover:border-indigo-300 hover:bg-indigo-50 transition-all font-medium text-gray-700">보통이다</button>
+                <button onclick="selectScore(2)" class="option-btn w-full p-4 border-2 border-gray-100 rounded-2xl text-left hover:border-indigo-300 hover:bg-indigo-50 transition-all font-medium text-gray-700">그렇지 않다</button>
+                <button onclick="selectScore(1)" class="option-btn w-full p-4 border-2 border-gray-100 rounded-2xl text-left hover:border-indigo-300 hover:bg-indigo-50 transition-all font-medium text-gray-700">전혀 그렇지 않다</button>
+            </div>
+
+            <div class="mt-10 flex justify-start">
+                <button id="prev-btn" onclick="prevQuestion()" class="invisible text-gray-400 hover:text-gray-600 flex items-center gap-2 font-bold">
+                    ← 이전 질문
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Container -->
+        <div id="result-container" class="hidden p-8 md:p-12">
+            <div class="text-center mb-10">
+                <p class="text-indigo-600 font-bold tracking-widest mb-2">진단 완료!</p>
+                <h2 class="text-3xl font-black text-gray-800">선생님의 연구자 유형은?</h2>
+            </div>
+            
+            <div class="bg-indigo-900 text-white rounded-3xl p-8 mb-10 shadow-2xl transform transition-all">
+                <h3 id="result-title" class="text-2xl font-bold mb-4 flex items-center gap-2">
+                    <span id="result-emoji">🔍</span> <span id="result-name">유형명</span>
+                </h3>
+                <p id="result-desc" class="text-indigo-100 leading-relaxed text-lg"></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-10">
+                <div class="bg-gray-50 p-4 rounded-2xl border border-gray-100">
+                    <p class="text-xs text-gray-500 font-bold mb-1">데이터 중심(실증)</p>
+                    <div class="flex items-center gap-2">
+                        <div class="flex-1 bg-gray-200 h-2 rounded-full overflow-hidden">
+                            <div id="bar-pos" class="bg-blue-500 h-full" style="width: 0%"></div>
+                        </div>
+                        <span id="score-pos" class="text-sm font-bold w-6">0</span>
+                    </div>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-2xl border border-gray-100">
+                    <p class="text-xs text-gray-500 font-bold mb-1">마음·맥락 중심(해석)</p>
+                    <div class="flex items-center gap-2">
+                        <div class="flex-1 bg-gray-200 h-2 rounded-full overflow-hidden">
+                            <div id="bar-int" class="bg-emerald-500 h-full" style="width: 0%"></div>
+                        </div>
+                        <span id="score-int" class="text-sm font-bold w-6">0</span>
+                    </div>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-2xl border border-gray-100">
+                    <p class="text-xs text-gray-500 font-bold mb-1">사회 변화 중심(비판)</p>
+                    <div class="flex items-center gap-2">
+                        <div class="flex-1 bg-gray-200 h-2 rounded-full overflow-hidden">
+                            <div id="bar-cri" class="bg-rose-500 h-full" style="width: 0%"></div>
+                        </div>
+                        <span id="score-cri" class="text-sm font-bold w-6">0</span>
+                    </div>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-2xl border border-gray-100">
+                    <p class="text-xs text-gray-500 font-bold mb-1">현장 해결 중심(실용)</p>
+                    <div class="flex items-center gap-2">
+                        <div class="flex-1 bg-gray-200 h-2 rounded-full overflow-hidden">
+                            <div id="bar-pra" class="bg-amber-500 h-full" style="width: 0%"></div>
+                        </div>
+                        <span id="score-pra" class="text-sm font-bold w-6">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="location.reload()" class="w-full py-4 bg-gray-800 text-white rounded-2xl font-bold hover:bg-black transition-all">다시 테스트하기</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { id: 1, cat: "교실을 보는 관점", text: "학교 현장에는 교사의 생각과 상관없이 누구나 동의할 수 있는 '객관적인 교육 원칙'이 있다고 믿는다.", type: "pos" },
+            { id: 2, cat: "교실을 보는 관점", text: "같은 수업을 들어도 학생이나 학부모가 느끼는 의미는 모두 다르게 만들어진다고 생각한다.", type: "int" },
+            { id: 3, cat: "교실을 보는 관점", text: "좋은 교육 방법은 우리 반뿐만 아니라 전국 어디서나 효과가 있어야(일반화) 가치가 있다.", type: "pos" },
+            { id: 4, cat: "교실을 보는 관점", text: "지식은 교과서에 박제된 것이 아니라, 교실 속 대화와 관계를 통해 끊임없이 만들어지는 것이다.", type: "int" },
+            { id: 5, cat: "교실을 보는 관점", text: "학교에서 일어나는 문제도 과학 실험처럼 정확한 원인을 분석하면 해결책을 찾을 수 있다.", type: "pos" },
+            { id: 6, cat: "연구자의 역할", text: "연구의 가장 큰 목적은 현상을 정확하게 설명하고 앞으로의 교육 효과를 예측하는 것이다.", type: "pos" },
+            { id: 7, cat: "연구자의 역할", text: "연구의 진짜 목적은 아이들이나 동료 교사가 어떤 마음으로 학교생활을 하는지 깊이 이해하는 것이다.", type: "int" },
+            { id: 8, cat: "연구자의 역할", text: "연구자는 학교 안의 불합리한 규칙이나 불평등을 꼬집고 이를 고쳐나가려 노력해야 한다.", type: "cri" },
+            { id: 9, cat: "연구자의 역할", text: "어떤 철학이냐보다, '지금 당장 우리 반 수업을 원활하게 만드는가'가 연구에서 가장 중요하다.", type: "pra" },
+            { id: 10, cat: "연구자의 역할", text: "연구자는 객관성을 유지하기 위해 아이들의 감정이나 사연에 휘말리지 않고 중립을 지켜야 한다.", type: "pos" },
+            { id: 11, cat: "선호하는 도구", text: "내 개인적인 느낌보다는 학업 성취도 점수나 통계 수치가 훨씬 더 믿을 만하다고 생각한다.", type: "pos" },
+            { id: 12, cat: "선호하는 도구", text: "아이들의 일기장, 대화 내용, 수업 관찰 기록 등 생생하고 자세한 글(기록)을 더 선호한다.", type: "int" },
+            { id: 13, cat: "선호하는 도구", text: "연구 계획은 처음에 완벽하게 짜놓아야 하며, 한 번 정해지면 도중에 바꾸지 않는 것이 원칙이다.", type: "pos" },
+            { id: 14, cat: "선호하는 도구", text: "교실 상황이 바뀌면 연구 질문이나 방법도 그에 맞춰 유연하게 바꿀 수 있다고 생각한다.", type: "pra" },
+            { id: 15, cat: "선호하는 도구", text: "다문화 학생, 부적응 학생 등 소외된 아이들의 숨겨진 목소리를 찾아내는 연구에 마음이 끌린다.", type: "cri" },
+            { id: 16, cat: "아이들과의 거리", text: "연구를 잘하려면 한 걸음 떨어져서 객관적으로 지켜보는 '관찰자'가 되어야 한다.", type: "pos" },
+            { id: 17, cat: "아이들과의 거리", text: "아이들 틈에 섞여 함께 웃고 떠들며 라포(신뢰 관계)를 쌓아야 진짜 연구를 할 수 있다.", type: "int" },
+            { id: 18, cat: "아이들과의 거리", text: "연구자는 소외된 아이들을 위해 함께 싸우고 권리를 대변해 주는 '활동가'가 되어야 한다.", type: "cri" },
+            { id: 19, cat: "아이들과의 거리", text: "절대적인 정답은 없다. '그 상황에서 가장 효과적인 방법이 무엇인가'가 지식의 핵심이다.", type: "pra" },
+            { id: 20, cat: "아이들과의 거리", text: "학교 행정은 단순히 효율성의 문제가 아니라, 교사-교장 간의 권력과 소통의 문제라고 본다.", type: "cri" }
+        ];
+
+        const scoringMap = {
+            pos: [1, 3, 5, 6, 10, 11, 13, 16],
+            int: [2, 4, 7, 12, 17],
+            cri: [8, 15, 18, 20],
+            pra: [9, 14, 19]
+        };
+
+        let currentIdx = 0;
+        let answers = new Array(20).fill(null);
+
+        function startTest() {
+            document.getElementById('intro').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentIdx];
+            document.getElementById('question-text').innerText = q.text;
+            document.getElementById('category-text').innerText = q.cat;
+            document.getElementById('progress-text').innerText = `${q.id} / 20`;
+            document.getElementById('progress-bar').style.width = `${(q.id / 20) * 100}%`;
+            
+            document.getElementById('prev-btn').style.visibility = currentIdx === 0 ? 'hidden' : 'visible';
+        }
+
+        function selectScore(score) {
+            answers[currentIdx] = score;
+            if (currentIdx < 19) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIdx > 0) {
+                currentIdx--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('result-container').classList.remove('hidden');
+
+            const scores = { pos: 0, int: 0, cri: 0, pra: 0 };
+            scoringMap.pos.forEach(id => scores.pos += (answers[id-1] || 0));
+            scoringMap.int.forEach(id => scores.int += (answers[id-1] || 0));
+            scoringMap.cri.forEach(id => scores.cri += (answers[id-1] || 0));
+            scoringMap.pra.forEach(id => scores.pra += (answers[id-1] || 0));
+
+            const finalScores = {
+                pos: Math.round((scores.pos / (scoringMap.pos.length * 5)) * 25),
+                int: Math.round((scores.int / (scoringMap.int.length * 5)) * 25),
+                cri: Math.round((scores.cri / (scoringMap.cri.length * 5)) * 25),
+                pra: Math.round((scores.pra / (scoringMap.pra.length * 5)) * 25)
+            };
+
+            document.getElementById('score-pos').innerText = finalScores.pos;
+            document.getElementById('score-int').innerText = finalScores.int;
+            document.getElementById('score-cri').innerText = finalScores.cri;
+            document.getElementById('score-pra').innerText = finalScores.pra;
+
+            document.getElementById('bar-pos').style.width = `${(finalScores.pos / 25) * 100}%`;
+            document.getElementById('bar-int').style.width = `${(finalScores.int / 25) * 100}%`;
+            document.getElementById('bar-cri').style.width = `${(finalScores.cri / 25) * 100}%`;
+            document.getElementById('bar-pra').style.width = `${(finalScores.pra / 25) * 100}%`;
+
+            const results = [
+                { id: 'pos', val: finalScores.pos, emoji: '🔬', name: "데이터를 믿는 냉철한 과학자", desc: "선생님은 수치와 통계, 객관적인 규칙을 신뢰합니다. 교실 현상을 명확한 인과관계로 설명하고, 모든 학교에 적용할 수 있는 보편적 답을 찾는 연구에 강점이 있습니다." },
+                { id: 'int', val: finalScores.int, emoji: '📝', name: "마음을 읽는 섬세한 소설가", desc: "선생님은 아이들의 속마음과 교실의 독특한 분위기를 읽어내는 데 탁월합니다. 정답보다는 사연(맥락)을, 숫자보다는 말과 기록을 통해 교육의 깊은 의미를 탐구하려 합니다." },
+                { id: 'cri', val: finalScores.cri, emoji: '📢', name: "정의를 꿈꾸는 깨어있는 실천가", desc: "선생님은 학교 안의 불평등과 권력 구조에 민감합니다. 단순히 현상을 이해하는 데 그치지 않고, 연구를 통해 소외된 아이들을 돕고 더 나은 교육 환경으로 바꾸려는 열정이 가득합니다." },
+                { id: 'pra', val: finalScores.pra, emoji: '🛠️', name: "문제를 해결하는 유능한 맥가이버", desc: "선생님은 복잡한 이론 논쟁보다 '실제 학교 현장에서 효과가 있는가'를 가장 중요하게 생각합니다. 유연한 태도로 다양한 도구를 활용해 당면한 교육 문제를 해결하는 데 능숙합니다." }
+            ];
+
+            const top = results.sort((a, b) => b.val - a.val)[0];
+            document.getElementById('result-emoji').innerText = top.emoji;
+            document.getElementById('result-name').innerText = top.name;
+            document.getElementById('result-desc').innerText = top.desc;
+        }
+    </script>
+</body>
+</html>
